@@ -5,103 +5,77 @@
 #include "nodes/Statement.hpp"
 #include "utils/Error.hpp"
 #include "visitors/Visitor.hpp"
+
 #include <cstddef>
 #include <iostream>
+#include <format>
 
 using size_t = std::size_t;
 
 void PrintVisitor::visitIntExpr(IntExpr &intexpr) {
-    std::cout << getIndent() << "|-Int(" << intexpr.Val << ")\n";
+    std::cout << std::format("Int[{}]\n", intexpr.Val);
 }
 
 void PrintVisitor::visitCharExpr(CharExpr &charexpr) {
-    std::cout << getIndent() << "|-Char(" << charexpr.character << ")\n";
+    std::cout << std::format("Char[{}]\n", charexpr.character);
 }
 
 void PrintVisitor::visitVarExpr(VarExpr &varexpr) {
-    std::cout << getIndent() << "|-Var(" << varexpr.Name << ")\n";
+    std::cout << std::format("Var[{}]\n", varexpr.Name);
 }
 
 void PrintVisitor::visitCallExpr(CallExpr &callexpr) {
-    std::cout << getIndent() << "|-Call(" << callexpr.callee << ")\n";
+    std::cout << std::format("Call[{}]\n", callexpr.callee);
 
-    depth += 1;
-    for (size_t i = 0; i < callexpr.args.size(); i++) {
-        (callexpr.args[i])->accept(*this);
+    size_t callArgs = callexpr.args.size();
+    for (size_t i = 0; i < callArgs; i++) {
+        child(*callexpr.args[i], i == callArgs - 1);
     }
-    depth -= 1;
 }
 
 void PrintVisitor::visitCastExpr(CastExpr &castexpr) {
-    std::cout << getIndent() << "|-Cast()\n";
-
-    depth += 1;
-    (castexpr.expr)->accept(*this);
-    depth -= 1;
+    std::cout << "Cast[]\n";
+    child(*castexpr.expr, true);
 }
 
 void PrintVisitor::visitDerefExpr(DerefExpr &derefexpr) {
-    std::cout << getIndent() << "|-Deref(*)\n";
-
-    depth += 1;
-    (derefexpr.expr)->accept(*this);
-    depth -= 1;
+    std::cout << "Deref[*]\n";
+    child(*derefexpr.expr, true);
 }
 
 void PrintVisitor::visitAddressExpr(AddressExpr &addressexpr) {
-    std::cout << getIndent() << "|-Address(&)\n";
-
-    depth += 1;
-    (addressexpr.expr)->accept(*this);
-    depth -= 1;
+    std::cout << "Address[&]\n";
+    child(*addressexpr.expr, true);
 }
 
 void PrintVisitor::visitSizeOfExpr(SizeOfExpr &sizeofexpr) {
-    std::cout << getIndent() << "|-Sizeof(" << sizeofexpr.argType->name << ")\n";
+    std::cout << std::format("Sizeof[{}]\n", sizeofexpr.argType->name);
 }
 
 void PrintVisitor::visitUnaryExpr(UnaryExpr &unaryexpr) {
-    std::cout << getIndent() << "|-Unary(" << getOpStr(unaryexpr.Op) << ")\n";
-
-    depth += 1;
-    (unaryexpr.Operand)->accept(*this);
-    depth -= 1;
+    std::cout << std::format("Unary[{}]\n", getOpStr(unaryexpr.Op));    
+    child(*unaryexpr.Operand, true);
 }
 
 void PrintVisitor::visitBinaryExpr(BinaryExpr &binexpr) {
-    std::cout << getIndent() << "|-Oper(" << getOpStr(binexpr.Op) << ")\n";
+    std::cout << std::format("Binary[{}]\n", getOpStr(binexpr.Op));
 
-    depth += 1;
-    (binexpr.LHS)->accept(*this);
-    depth -= 1;
-
-    depth += 1;
-    (binexpr.RHS)->accept(*this);
-    depth -= 1;
+    child(*binexpr.LHS, false);
+    child(*binexpr.RHS, true);
 }
 
 void PrintVisitor::visitAssignExpr(AssignExpr &assignexpr) {
-    std::cout << getIndent() << "|-Assign(=)\n";
+    std::cout << "Assign[=]\n";
 
-    depth += 1;
-    (assignexpr.LHS)->accept(*this);
-    depth -= 1;
-
-    depth += 1;
-    (assignexpr.RHS)->accept(*this);
-    depth -= 1;
+    child(*assignexpr.LHS, false);
+    child(*assignexpr.RHS, true);
 }
 
 void PrintVisitor::visitCompAssignExpr(CompAssignExpr &compassignexpr) {
-    std::cout << getIndent() << "|-CompAssign(" << getOpStr(compassignexpr.Op) << ")\n";
-
-    depth += 1;
-    (compassignexpr.LHS)->accept(*this);
-    depth -= 1;
-
-    depth += 1;
-    (compassignexpr.RHS)->accept(*this);
-    depth -= 1;
+    std::cout << std::format("Assign[{}]\n", getOpStr(compassignexpr.Op));
+    
+    child(*compassignexpr.LHS, false);
+    child(*compassignexpr.RHS, true);
 }
 
 void PrintVisitor::visitEmptyExpr(EmptyExpr &emptyexpr) {
@@ -109,166 +83,132 @@ void PrintVisitor::visitEmptyExpr(EmptyExpr &emptyexpr) {
 }
 
 void PrintVisitor::visitMemberAccessExpr(MemberAccessExpr &memexpr) {
-    std::cout << getIndent() << "|-MemAccess(" << memexpr.fName << ")\n";
+    std::cout << std::format("MemAccess[{}]\n", memexpr.fName);
 }
 
 void PrintVisitor::visitExprStmt(ExprStmt &exprstmt) {
-    std::cout << getIndent() << "|-Stmt(Expr)\n";
-
-    depth += 1;
-    (exprstmt.expression)->accept(*this);
-    depth -= 1;
+    std::cout << "Stmt[Expr]\n";
+    
+    child(*exprstmt.expression, true);
 }
 
 void PrintVisitor::visitBlockStmt(BlockStmt &blockstmt) {
-    std::cout << getIndent() << "|-Stmt(Block)\n";
+    std::cout << "Stmt[Block]\n";
 
-    depth += 1;
-
-    for (auto &stmt : blockstmt.statements) {
-        if (stmt != nullptr) stmt->accept(*this);
+    const size_t numStats = blockstmt.statements.size();
+    for (size_t i = 0; i < numStats; i++) {
+        auto stmt = blockstmt.statements[i].get();
+        
+        if (stmt != nullptr) {
+            child(*stmt, i == numStats - 1);
+        }
     }
-
-    depth -= 1;
 }
 
 void PrintVisitor::visitIfStmt(IfStmt &ifstmt) {
-    std::cout << getIndent() << "|-Stmt(If)\n";
+    std::cout << "Stmt[If]\n";
 
-    depth += 1;
+    bool isElse = ifstmt.elseStmt != nullptr;
 
-    (ifstmt.condition)->accept(*this);
-    (ifstmt.body)->accept(*this);
+    child(*ifstmt.condition, false);
+    child(*ifstmt.body, !isElse);    
 
-    if (ifstmt.elseStmt != nullptr) {
-        (ifstmt.elseStmt)->accept(*this);
-    }
-
-    depth -= 1;
+    if (isElse) child(*ifstmt.elseStmt, true);
 }
 
 void PrintVisitor::visitElseStmt(ElseStmt &elsestmt) {
-    std::cout << getIndent() << "|-Stmt(Else)\n";
+    std::cout << "Stmt[Else]\n";
 
-    depth += 1;
-    (elsestmt.body)->accept(*this);
-    depth -= 1;
+    child(*elsestmt.body, true);
 }
 
 void PrintVisitor::visitWhileStmt(WhileStmt &whilestmt) {
-    std::cout << getIndent() << "|-Stmt(While)\n";
+    std::cout << "Stmt[While]\n";
 
-    depth += 1;
-    (whilestmt.condition)->accept(*this);
-    (whilestmt.body)->accept(*this);
-    depth -= 1;
+    child(*whilestmt.condition, false);
+    child(*whilestmt.body, true);
 }
 
 void PrintVisitor::visitForStmt(ForStmt &forstmt) {
-    std::cout << getIndent() << "|-Stmt(For)\n";
+    std::cout << "Stmt[For]\n";
 
-    depth += 1;
-    (forstmt.init)->accept(*this);
-    (forstmt.condn)->accept(*this);
-    (forstmt.iter)->accept(*this);
+    child(*forstmt.init, false);
+    child(*forstmt.condn, false);
+    child(*forstmt.iter, false);
 
-    (forstmt.body)->accept(*this);
-    depth -= 1;
+    child(*forstmt.body, true);
 }
 
 void PrintVisitor::visitBreakStmt(BreakStmt &breakstmt) {
-    std::cout << getIndent() << "|-Stmt(Break)\n";
+    std::cout << "Stmt[Break]\n";
 }
 
 void PrintVisitor::visitContinueStmt(ContinueStmt &continuestmt) {
-    std::cout << getIndent() << "|-Stmt(Continue)\n";
+    std::cout << "Stmt[Continue]\n";
 }
 
 void PrintVisitor::visitReturnStmt(ReturnStmt &returnstmt) {
-    std::cout << getIndent() << "|-Stmt(Return)\n";
+    std::cout << "Stmt[Return]\n";
 
-    depth += 1;
-    (returnstmt.retExpr)->accept(*this);
-    depth -= 1;
+    child(*returnstmt.retExpr, true);
 }
 
 void PrintVisitor::visitDeclStmt(DeclStmt &declstmt) {
-    std::cout << getIndent() << "|-Stmt(Declare)\n";
-    std::cout << getIndent() << "  |-Var(" + declstmt.name + ")\n";
-
-    depth += 1;
+    std::cout << std::format("Stmt[Declare - {}]\n", declstmt.name);
 
     if (declstmt.expression != nullptr) {
-        (declstmt.expression)->accept(*this);
+        child(*declstmt.expression, true);
     }
-
-    depth -= 1;
 }
 
 void PrintVisitor::visitStructDecl(StructDecl &structdecl) {
-    std::cout << getIndent() << "|-Struct(" << structdecl.tag << ")\n";
+    std::cout << std::format("Struct[{}]\n", structdecl.tag);
 
-    depth += 1;
-
-    for (auto &field : structdecl.fields) {
-        field->accept(*this);
+    const size_t numFields = structdecl.fields.size();
+    for (size_t i = 0; i < numFields; i++) {
+        child(*structdecl.fields[i], i == numFields - 1);
     }
-
-    depth -= 1;
 }
 
 void PrintVisitor::visitStructField(StructField &structfield) {
-    std::cout << getIndent() << "|-Field(" << structfield.fName << ")\n";
+    std::cout << std::format("Field[{}]\n", structfield.fName);
 }
 
 void PrintVisitor::visitEmptyStmt(EmptyStmt &emptystmt) {
-    std::cout << getIndent() << "\n";
+    std::cout << "\n";
 }
 
 void PrintVisitor::visitParameter(Parameter &parameter) {
-    std::cout << getIndent() << "|-Param(" << parameter.name << ")\n";
+    std::cout << std::format("Param[{}: {}]\n", parameter.name, parameter.type->name);
 }
 
 void PrintVisitor::visitPrototype(Prototype &prototype) {
-    std::cout << getIndent() << "|-Prototype(" << prototype.funcName << ")\n";
-
-    depth += 1;
-
-    for (auto &param : prototype.paramList) {
-        param->accept(*this);
+    std::cout << std::format("Proto\n");
+    
+    const size_t numParams = prototype.paramList.size();
+    for (size_t i = 0; i < numParams; i++) {
+        child(*prototype.paramList[i], i == numParams - 1);
     }
-
-    depth -= 1;
 }
 
 void PrintVisitor::visitFuncDef(FuncDef &funcdef) {
-    std::cout << getIndent() << "|-FuncDef\n";
+    std::cout << std::format("FuncDef[{}]\n", funcdef.prototype->funcName);
 
-    depth += 1;
-    (funcdef.prototype)->accept(*this);
-    (funcdef.funcBody)->accept(*this);
-    depth -= 1;
+    child(*funcdef.prototype, false);
+    child(*funcdef.funcBody, true);
 }
 
 void PrintVisitor::visitGlobalDecl(GlobalDecl &globaldecl) {
-    std::cout << getIndent() << "|-Global(Declare)\n";
-    std::cout << getIndent() << "  |-Var(" + globaldecl.name + ")\n";
-
-    depth += 1;
+    std::cout << std::format("Global[{}]\n", globaldecl.name);
 
     if (globaldecl.expression != nullptr) {
-        (globaldecl.expression)->accept(*this);
+        child(*globaldecl.expression, true);
     }
-
-    depth -= 1;
 }
 
 void PrintVisitor::visitProgram(Program &program) {
-    for (auto &edecl : program.root) {
-        edecl->accept(*this);
+    const size_t numEDecls = program.root.size();
+    for (size_t i = 0; i < numEDecls; i++) {
+        child(*program.root[i], i == numEDecls - 1);
     }
-}
-
-std::string PrintVisitor::getIndent() {
-    return std::string(depth * 2, ' ');
 }

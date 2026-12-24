@@ -7,17 +7,15 @@ PreservedAnalyses DeadBranchPass::run(Function &F, FunctionAnalysisManager &) {
     IRBuilder<> Builder = IRBuilder<>(F.getContext());
 
     for (BasicBlock &BB : F) {
-        Instruction *I = BB.getTerminator();
+        Instruction *I = BB.getTerminatorOrNull();
 
         if (!I) continue;
-
         Builder.SetInsertPoint(I);
+        
+        CondBrInst *brinst = dyn_cast<CondBrInst>(I);
 
-        BranchInst *brinst = dyn_cast<BranchInst>(I);
-
-        if (brinst && brinst->isConditional()) {
+        if (brinst) {
             Value *condn = brinst->getCondition();
-
             ConstantInt *cint = dyn_cast<ConstantInt>(condn);
 
             if (cint) {
@@ -41,7 +39,6 @@ PreservedAnalyses DeadBranchPass::run(Function &F, FunctionAnalysisManager &) {
                     succDead->removePredecessor(dead);
 
                 dead->removePredecessor(&BB);
-
                 if (dead->hasNPredecessors(0)) dead->eraseFromParent();
             }
         }

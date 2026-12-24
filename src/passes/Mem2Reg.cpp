@@ -177,7 +177,7 @@ void Mem2Reg::PlacePHINodes() {
             int num = pred_size(idfBlock);
 
             PHINode *phi = PHINode::Create(allocainst->getAllocatedType(), num,
-                                           allocainst->getName().str(), &idfBlock->front());
+                                           allocainst->getName().str(), idfBlock->begin());
 
             valPhiPos[value].insert(phi);
         }

@@ -45,7 +45,7 @@ void IfStmt::codegen(CodegenVis &codegenvis) {
     body->codegen(codegenvis);
     codegenvis.popScope();
 
-    if (Bldr->GetInsertBlock()->getTerminator() == nullptr) {
+    if (!Bldr->GetInsertBlock()->hasTerminator()) {
         Bldr->CreateBr(mergeBB);
     }
 
@@ -55,7 +55,7 @@ void IfStmt::codegen(CodegenVis &codegenvis) {
 
         elseStmt->codegen(codegenvis);
 
-        if (Bldr->GetInsertBlock()->getTerminator() == nullptr) {
+        if (!Bldr->GetInsertBlock()->hasTerminator()) {
             Bldr->CreateBr(mergeBB);
         }
     }
@@ -105,7 +105,7 @@ void WhileStmt::codegen(CodegenVis &codegenvis) {
     body->codegen(codegenvis);
     codegenvis.popScope();
 
-    if (Bldr->GetInsertBlock()->getTerminator() == nullptr) {
+    if (!Bldr->GetInsertBlock()->hasTerminator()) {
         Bldr->CreateBr(condBB);
     }
 
@@ -158,7 +158,7 @@ void ForStmt::codegen(CodegenVis &codegenvis) {
     body->codegen(codegenvis);
     codegenvis.popScope();
 
-    if (Bldr->GetInsertBlock()->getTerminator() == nullptr) {
+    if (!Bldr->GetInsertBlock()->hasTerminator()) {
         Bldr->CreateBr(iterBB);
     } else {
         if (iterBB->hasNPredecessors(0)) iterBB->eraseFromParent();

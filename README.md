@@ -1,5 +1,3 @@
-![quark](assets/Quark.png)
-
 Quark is a compiler for a subset of the C language, written in C++ and targeting LLVM IR.
 
 ## Usage
@@ -27,15 +25,15 @@ Execute
 ```bash
 ./output
 ```
-| Flag              | Description           |
-|-------------------|-----------------------|
-| --print-tokens    | Print tokens          |
-| --print-ast       | Print AST             |
-| --print-llvm      | Print LLVM IR to a file |
-| --optimize        | Apply Optimizations   |
-| --no-compile      | Skip Codegeneration   |
-| --target          | Specify triple target |
-| -o                | Set destination file name |
+| Flag           | Description               |
+|----------------|---------------------------|
+| --print-tokens | Print scanned tokens      |
+| --print-ast    | Print AST                 |
+| --print-llvm   | Print LLVM IR to a file   |
+| --optimize     | Apply optimizations       |
+| --no-compile   | Skip code generation      |
+| --target       | Specify triple target     |
+| -o             | Set destination file name |
 
 ### Compiler Features
 
@@ -72,13 +70,13 @@ An AST printer is also included for inspecting the parsed tree during developmen
 ## Supported Operators
 
 ### Arithmetic Operators
-| Operator  | Description   | Example |
-|-----------|---------------|---------|
-| +         | Addition      | a + b |
-| -         | Subtraction   | a - b |
-| *         | Multiplication| a * b |
-| /         | Division      | a / b |
-| %         | Modulus       | a % b |
+| Operator | Description    | Example |
+|----------|----------------|---------|
+| +        | Addition       | a + b   |
+| -        | Subtraction    | a - b   |
+| *        | Multiplication | a * b   |
+| /        | Division       | a / b   |
+| %        | Modulus        | a % b   |
 
 ### Comparison Operators
 | Operator  | Description       | Example |
@@ -91,39 +89,39 @@ An AST printer is also included for inspecting the parsed tree during developmen
 | <=        | Less or equal     | a <= b  |
 
 ### Logical Operators
-| Operator | Description | Example |
-|---------|-------------|---------|
-| &&    | Logical AND   | a && b |
-| \|\|  | Logical OR    | a \|\| b |
-| !     | Logical NOT   | !a |
+| Operator | Description | Example  |
+|----------|-------------|----------|
+| &&       | Logical AND | a && b   |
+| \|\|     | Logical OR  | a \|\| b |
+| !        | Boolean NOT | !a       |
 
 ### Pointer Operators
-| Operator | Description | Example |
-|---------|-------------|---------|
-| *     | Dereference           | *ptr |
-| []    | Access array element  | arr[i] |
-| &     | AddressOf             | &x |
+| Operator | Description        | Example |
+|----------|--------------------|---------|
+| *        | Dereference        | *a      |
+| []       | Subscript operator | a[0]    |
+| &        | Address-Of         | &a      |
 
 ### Member Access Operators
-| Operator | Description | Example |
-|---------|-------------|---------|
-| .     | Dot   | [struct].member |
-| ->    | Arrow | [struct*]->member |
+| Operator | Description           | Example |
+|----------|-----------------------|---------|
+| .        | Member access         | a.x     |
+| ->       | [Deref] Member access | a->x    |
 
 ### Assignment Operators
-| Operator | Description | Example |
-|---------|-------------|---------|
-| =     | Assignment                | a = 5  |
-| +=    | Addition assignment       | a += 5 |
-| -=    | Subtraction assignment    | a -= 5 |
-| *=    | Multiplication assignment | a *= 5 |
-| /=    | Division assignment       | a /= 5 |
-| %=    | Modulus assignment        | a %= 5 |
+| Operator | Description               | Example |
+|----------|---------------------------|---------|
+| =        | Assignment                | a = 5   |
+| +=       | Additive assignment       | a += 5  |
+| -=       | Subtractive assignment    | a -= 5  |
+| *=       | Multiplicative Assignment | a *= 5  |
+| /=       | Divisive Assignment       | a /= 5  |
+| %=       | Modular Assignment        | a %= 5  |
 
 ### Miscellaneous Operators
-| Operator | Description | Example |
-|----------|-------------|---------|
-| sizeof   | Size-of     | sizeof(i) or sizeof(int*)|
+| Operator | Description | Example   |
+|----------|-------------|-----------|
+| sizeof   | Size-of     | sizeof(i) |
 
 ## Examples
 

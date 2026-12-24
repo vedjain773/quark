@@ -56,7 +56,7 @@ void FuncDef::codegen(CodegenVis &codegenvis) {
 
     if (prototype->retType == getType("void")) {
         llvm::BasicBlock &lastBlock = func->back();
-        if (lastBlock.getTerminator() == nullptr) Bldr->CreateRetVoid();
+        if (!lastBlock.hasTerminator()) Bldr->CreateRetVoid();
     }
 
     llvm::verifyFunction(*func);

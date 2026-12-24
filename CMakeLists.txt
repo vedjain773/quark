@@ -42,7 +42,7 @@ target_compile_options(quark PRIVATE
 )
 
 target_link_libraries(quark PRIVATE
-    LLVM-22
+    LLVM-23
 )
 
 set_target_properties(quark PROPERTIES
