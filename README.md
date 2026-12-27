@@ -1,3 +1,4 @@
+# Quark
 Quark is a compiler for a subset of the C language, written in C++ and targeting LLVM IR.
 
 ## Usage

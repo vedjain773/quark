@@ -28,6 +28,11 @@
 #include "llvm/Support/TargetSelect.h"
 #include "llvm/Target/TargetMachine.h"
 
+#include "llvm/ADT/ScopedHashTable.h"
+#include "llvm/Support/Allocator.h"
+#include "llvm/Support/StringSaver.h"
+
+using ScopeTy = llvm::ScopedHashTable<llvm::StringRef, llvm::AllocaInst *>::ScopeTy;
 enum class Operators;
 
 struct OpConfig {
@@ -38,6 +43,10 @@ struct OpConfig {
 };
 
 class CodegenVis {
+  private:
+    llvm::BumpPtrAllocator alloc;
+    llvm::StringSaver saver{alloc};
+
   public:
     std::unique_ptr<llvm::LLVMContext> Context;
     std::unique_ptr<llvm::IRBuilder<>> Builder;
@@ -46,7 +55,7 @@ class CodegenVis {
     std::string targetString = "";
 
     std::map<std::string, llvm::GlobalVariable *> globals;
-    std::vector<std::map<std::string, llvm::AllocaInst *>> scopes;
+    llvm::ScopedHashTable<llvm::StringRef, llvm::AllocaInst *> scopes;
     std::stack<std::pair<llvm::BasicBlock *, llvm::BasicBlock *>> loopStack;
 
     void initModule(const std::string &fileName);
@@ -60,13 +69,8 @@ class CodegenVis {
     llvm::Value *handlePtrArith(OpConfig &opconfig);
     llvm::Value *handleBinOp(const OpConfig &opconfig);
 
-    void pushScope();
-    void popScope();
-
     void insertName(const std::string &name, llvm::AllocaInst *alloca);
-    llvm::AllocaInst *lookup(const std::string &name);
     llvm::GlobalVariable *findGlobal(const std::string &name);
-
     void emitObj(const std::string &Filename);
 };
 

@@ -13,7 +13,7 @@ llvm::Value *CharExpr::codegen(CodegenVis &codegenvis) {
 llvm::Value *VarExpr::codegen(CodegenVis &codegenvis) {
     llvm::IRBuilder<> *Bldr = (codegenvis.Builder).get();
 
-    llvm::AllocaInst *alloca = codegenvis.lookup(Name);
+    llvm::AllocaInst *alloca = codegenvis.scopes.lookup(Name);
     llvm::Type *type = nullptr;
     llvm::Value *src = nullptr;
 
@@ -32,7 +32,7 @@ llvm::Value *VarExpr::codegen(CodegenVis &codegenvis) {
 }
 
 llvm::Value *VarExpr::emitPtr(CodegenVis &codegenvis) {
-    llvm::AllocaInst *alloca = codegenvis.lookup(Name);
+    llvm::AllocaInst *alloca = codegenvis.scopes.lookup(Name);
 
     if (!alloca) {
         llvm::GlobalVariable *global = codegenvis.findGlobal(Name);

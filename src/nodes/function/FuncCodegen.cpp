@@ -1,4 +1,5 @@
 #include "nodes/Function.hpp"
+#include <memory>
 
 llvm::Function *Prototype::codegen(CodegenVis &codegenvis) {
     llvm::Module *Mod = (codegenvis.Module).get();
@@ -28,14 +29,13 @@ void FuncDef::codegen(CodegenVis &codegenvis) {
     llvm::Module *Mod = (codegenvis.Module).get();
     llvm::IRBuilder<> *Bldr = (codegenvis.Builder).get();
 
-    llvm::Function *func = Mod->getFunction(prototype->funcName);
+    ScopeTy funcScope(codegenvis.scopes);
 
+    llvm::Function *func = Mod->getFunction(prototype->funcName);
     if (!func) func = prototype->codegen(codegenvis);
 
     llvm::BasicBlock *BB = llvm::BasicBlock::Create(*Cxt, "entry", func);
     Bldr->SetInsertPoint(BB);
-
-    codegenvis.pushScope();
 
     size_t i = 0;
     Prototype *proto = prototype.get();
@@ -43,16 +43,13 @@ void FuncDef::codegen(CodegenVis &codegenvis) {
         Parameter *param = (proto->paramList[i++]).get();
 
         std::string paramAllocaStr = Arg.getName().str() + ".addr";
-
         llvm::AllocaInst *alloca = codegenvis.CreateEntryAlloca(func, paramAllocaStr, param->type);
-
         Bldr->CreateStore(&Arg, alloca);
 
         codegenvis.insertName(Arg.getName().str(), alloca);
     }
 
     funcBody->codegen(codegenvis);
-    codegenvis.popScope();
 
     if (prototype->retType == getType("void")) {
         llvm::BasicBlock &lastBlock = func->back();

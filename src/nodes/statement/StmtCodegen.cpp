@@ -5,13 +5,12 @@ void ExprStmt::codegen(CodegenVis &codegenvis) {
 }
 
 void BlockStmt::codegen(CodegenVis &codegenvis) {
-    codegenvis.pushScope();
+    ScopeTy blockScope(codegenvis.scopes);
+    
     for (size_t i = 0; i < statements.size(); i++) {
         statements[i]->codegen(codegenvis);
-
         if (statements[i]->isTerminator()) break;
     }
-    codegenvis.popScope();
 }
 
 void IfStmt::codegen(CodegenVis &codegenvis) {
@@ -33,6 +32,8 @@ void IfStmt::codegen(CodegenVis &codegenvis) {
     llvm::BasicBlock *mergeBB = llvm::BasicBlock::Create(*Cxt, "if.after");
     llvm::BasicBlock *elseBB = llvm::BasicBlock::Create(*Cxt, "if.else");
 
+    ScopeTy ifScope(codegenvis.scopes);
+
     if (elseStmt != nullptr) {
         Bldr->CreateCondBr(cond, thenBB, elseBB);
     } else {
@@ -40,10 +41,7 @@ void IfStmt::codegen(CodegenVis &codegenvis) {
     }
 
     Bldr->SetInsertPoint(thenBB);
-
-    codegenvis.pushScope();
     body->codegen(codegenvis);
-    codegenvis.popScope();
 
     if (!Bldr->GetInsertBlock()->hasTerminator()) {
         Bldr->CreateBr(mergeBB);
@@ -67,9 +65,8 @@ void IfStmt::codegen(CodegenVis &codegenvis) {
 }
 
 void ElseStmt::codegen(CodegenVis &codegenvis) {
-    codegenvis.pushScope();
+    ScopeTy elseScope(codegenvis.scopes);
     body->codegen(codegenvis);
-    codegenvis.popScope();
 }
 
 void WhileStmt::codegen(CodegenVis &codegenvis) {
@@ -82,6 +79,7 @@ void WhileStmt::codegen(CodegenVis &codegenvis) {
     llvm::BasicBlock *bodyBB = llvm::BasicBlock::Create(*Cxt, "while.body");
     llvm::BasicBlock *afterBB = llvm::BasicBlock::Create(*Cxt, "while.after");
 
+    ScopeTy whileScope(codegenvis.scopes);
     codegenvis.loopStack.push(std::make_pair(afterBB, condBB));
 
     Bldr->CreateBr(condBB);
@@ -101,9 +99,7 @@ void WhileStmt::codegen(CodegenVis &codegenvis) {
     func->insert(func->end(), bodyBB);
     Bldr->SetInsertPoint(bodyBB);
 
-    codegenvis.pushScope();
     body->codegen(codegenvis);
-    codegenvis.popScope();
 
     if (!Bldr->GetInsertBlock()->hasTerminator()) {
         Bldr->CreateBr(condBB);
@@ -127,6 +123,7 @@ void ForStmt::codegen(CodegenVis &codegenvis) {
     llvm::BasicBlock *bodyBB = llvm::BasicBlock::Create(*Cxt, "for.body");
     llvm::BasicBlock *afterBB = llvm::BasicBlock::Create(*Cxt, "for.after");
 
+    ScopeTy forScope(codegenvis.scopes);
     init->codegen(codegenvis);
     codegenvis.loopStack.push(std::make_pair(afterBB, iterBB));
 
@@ -145,7 +142,6 @@ void ForStmt::codegen(CodegenVis &codegenvis) {
     Bldr->CreateCondBr(cond, bodyBB, afterBB);
 
     func->insert(func->end(), bodyBB);
-
     func->insert(func->end(), iterBB);
     Bldr->SetInsertPoint(iterBB);
 
@@ -153,10 +149,7 @@ void ForStmt::codegen(CodegenVis &codegenvis) {
     Bldr->CreateBr(condBB);
 
     Bldr->SetInsertPoint(bodyBB);
-
-    codegenvis.pushScope();
     body->codegen(codegenvis);
-    codegenvis.popScope();
 
     if (!Bldr->GetInsertBlock()->hasTerminator()) {
         Bldr->CreateBr(iterBB);

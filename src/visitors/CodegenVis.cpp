@@ -152,27 +152,8 @@ llvm::Value *CodegenVis::handleBinOp(const OpConfig &opconfig) {
     }
 }
 
-void CodegenVis::pushScope() {
-    scopes.emplace_back();
-}
-
-void CodegenVis::popScope() {
-    assert(!scopes.empty() && "Popping empty scope!");
-    scopes.pop_back();
-}
-
 void CodegenVis::insertName(const std::string &name, llvm::AllocaInst *alloca) {
-    scopes[scopes.size() - 1].insert({name, alloca});
-}
-
-llvm::AllocaInst *CodegenVis::lookup(const std::string &name) {
-    for (int i = scopes.size() - 1; i >= 0; i--) {
-        if (scopes[i].count(name)) {
-            return scopes[i][name];
-        }
-    }
-
-    return nullptr;
+    scopes.insert(saver.save(name), alloca);
 }
 
 llvm::GlobalVariable *CodegenVis::findGlobal(const std::string &name) {
