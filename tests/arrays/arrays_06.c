@@ -1,0 +1,12 @@
+// RUN: %quark %s %{opt_flags} -o %t.o
+// RUN: %gcc %t.o -o %t.exe
+// RUN: %expect 2 %t.exe
+
+int main() {
+    int a[4];
+
+    a[0] = 1;
+    a[1] = 2;
+
+    return a[a[0]];
+}
