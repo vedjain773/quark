@@ -12,3 +12,5 @@ test/
 !examples/pixelc/*.c
 *.json
 quark
+test/Output/
+venv/
