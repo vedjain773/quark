@@ -28,22 +28,15 @@ llvm::Type *CodegenVis::tkToType(TypeKind *typek) {
     TypeKind *voidType = getType("void");
 
     if (typek == intType) return llvm::Type::getInt32Ty(*Context);
-
     else if (typek == uint8Type || typek == charType) return llvm::Type::getInt8Ty(*Context);
-
     else if (typek == uint16Type) return llvm::Type::getInt16Ty(*Context);
-
     else if (typek == voidType) return llvm::Type::getVoidTy(*Context);
-
     else if (isPointerType(typek)) return llvm::PointerType::get(*Context, 0);
-
-    else if (isArrayType(typek))
+    else if (isArrayType(typek)) {
         return llvm::ArrayType::get(tkToType(typek->to), getNumElements(typek));
-
-    else if (isStructType(typek))
+    } else if (isStructType(typek)) {
         return llvm::StructType::getTypeByName(*Context, typek->name.substr(7));
-
-    else return nullptr;
+    } else return nullptr;
 }
 
 llvm::AllocaInst *CodegenVis::CreateEntryAlloca(llvm::Function *function,
@@ -57,10 +50,7 @@ llvm::Value *CodegenVis::handlePtrArith(OpConfig &opconfig) {
     auto &[left, right, Op, typek] = opconfig;
     llvm::IRBuilder<> *Bldr = (Builder).get();
 
-    if (Op == Operators::MINUS) {
-        right = Bldr->CreateNeg(right);
-    }
-
+    if (Op == Operators::MINUS) right = Bldr->CreateNeg(right);
     return Bldr->CreateGEP(tkToType(typek), left, right, "gep");
 }
 
@@ -158,7 +148,6 @@ void CodegenVis::insertName(const std::string &name, llvm::AllocaInst *alloca) {
 
 llvm::GlobalVariable *CodegenVis::findGlobal(const std::string &name) {
     if (globals.count(name) != 0) return globals[name];
-
     return nullptr;
 }
 

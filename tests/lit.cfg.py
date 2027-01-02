@@ -13,9 +13,11 @@ expect = os.path.join(config.test_source_root, "expect.py")
 
 quark = os.path.abspath(os.path.join(config.test_source_root, "..", "quark"))
 gcc = shutil.which("gcc")
+gxx = shutil.which("g++")
 
 config.substitutions.append(("%quark", quark))
 config.substitutions.append(("%gcc", gcc))
+config.substitutions.append(("%gxx", gxx))
 config.substitutions.append(("%expect", f'"{sys.executable}" "{expect}"'))
 
 opt_level = lit_config.params.get("opt", "false")
